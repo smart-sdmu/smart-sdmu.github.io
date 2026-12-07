@@ -39,6 +39,8 @@ h1,h2,h3,.serif{font-family:'Playfair Display',serif}
 .guest{margin:22px 0;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
 .guest small{display:block;font-size:.8rem;color:#c3d2f0}
 .guest b{font-size:1.15rem;font-weight:700;word-break:break-word}
+.guest b span{display:block}
+.guest b span.sub{font-size:.86rem;font-weight:500;color:#c3d2f0;margin-bottom:2px}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:12px 22px;border:0;border-radius:16px;font:700 1rem 'Plus Jakarta Sans',sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .btn:active{transform:scale(.97)}
 .gold{background:linear-gradient(135deg,#f6c84a,#f0a41c);color:#1a1a1a;box-shadow:0 10px 26px rgba(240,179,35,.4);animation:pulse 2.4s infinite}
@@ -191,16 +193,16 @@ nav a.on{color:var(--gold);background:rgba(255,255,255,.08)}
   function getGuest(){
     var p=new URLSearchParams(location.search),v=p.get('to')||p.get('nama')||p.get('name')||'';
     var h=location.hash.slice(1);
-    if(!v&&h&&RESERVED.indexOf(h)<0){try{v=decodeURIComponent(h)}catch(e){v=h}v=v.replace(/[-_+]+/g,' ')}
-    return v.replace(/\s+/g,' ').trim().slice(0,80);
+    if(!v&&h&&RESERVED.indexOf(h)<0){try{v=decodeURIComponent(h)}catch(e){v=h}v=v.replace(/-{2,}/g,'|').replace(/[-_+]+/g,' ')}
+    return v.split(/\r?\n|[|~]/).map(function(s){return s.replace(/\s+/g,' ').trim().slice(0,80)}).filter(Boolean).slice(0,3).join('\n');
   }
   function setRsvp(){
-    var m='Assalamu’alaikum, saya'+(q?' '+q:'')+' mengonfirmasi kehadiran pada Puncak Peringatan Milad Ke-114 Muhammadiyah, Selasa 15 Desember 2026 di SDS Muhammadiyah Duri.';
+    var m='Assalamu’alaikum, saya'+(q?' '+q.replace(/\n/g,' - '):'')+' mengonfirmasi kehadiran pada Puncak Peringatan Milad Ke-114 Muhammadiyah, Selasa 15 Desember 2026 di SDS Muhammadiyah Duri.';
     $('rsvp').href='https://wa.me/?text='+encodeURIComponent(m);
   }
   function applyGuest(){
     var g=getGuest();if(g)q=g;
-    $('guest').textContent=q||'Tamu Undangan';setRsvp();
+    var G=$('guest');G.textContent='';var L=(q||'Tamu Undangan').split('\n');L.forEach(function(t,i){var s=document.createElement('span');s.textContent=t;if(L.length>1&&i===0)s.className='sub';G.appendChild(s)});setRsvp();
   }
   applyGuest();window.addEventListener('hashchange',applyGuest);
   $('logoCover').src=$('logoHero').src;
@@ -218,8 +220,8 @@ nav a.on{color:var(--gold);background:rgba(255,255,255,.08)}
     $('s').textContent=Math.floor(t%6e4/1e3);
   }
   tick();setInterval(tick,1000);
-  var msg='Assalamu’alaikum, saya'+(q?' '+q:'')+' mengonfirmasi kehadiran pada Puncak Peringatan Milad Ke-114 Muhammadiyah, Selasa 15 Desember 2026 di SDS Muhammadiyah Duri.';
-  $('rsvp').href='https://wa.me/?text='+encodeURIComponent(msg);
+  var msg0=''+' mengonfirmasi kehadiran pada Puncak Peringatan Milad Ke-114 Muhammadiyah, Selasa 15 Desember 2026 di SDS Muhammadiyah Duri.';
+  
   var rv=document.querySelectorAll('.rv');
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.12});
